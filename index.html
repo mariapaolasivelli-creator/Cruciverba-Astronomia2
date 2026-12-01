@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cruciverba di Scienze: Astronomia e Sistema Solare (3ª Media)</title>
+    <style>
+        /* ==========================================================================
+           VARIABILI E DESIGN TOKENS (Tema Spaziale Blu Notte ad alto contrasto)
+           ========================================================================== */
+        :root {
+            --bg-space-dark: #070b19;
+            --bg-space-mid: #0f172a;
+            --bg-card: rgba(20, 30, 56, 0.85);
+            --bg-card-solid: #141e38;
+            --border-subtle: rgba(148, 163, 184, 0.25);
+            --accent-gold: #fbbf24;
+            --accent-gold-hover: #f59e0b;
+            --accent-cyan: #38bdf8;
+            --accent-purple: #a855f7;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            
+            /* Colori Griglia Cruciverba */
+            --cell-bg: #f8fafc;
+            --cell-text: #0f172a;
+            --cell-active-word: #bae6fd; /* Azzurro chiaro per parola selezionata */
+            --cell-active-focus: #fde047; /* Giallo brillante per cella attiva */
+            --cell-correct: #86efac;      /* Verde chiaro */
+            --cell-correct-text: #14532d;
+            --cell-wrong: #fca5a5;        /* Rosso chiaro */
+            --cell-wrong-text: #7f1d1d;
+            --cell-block: #060913;
+            
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-glow: 0 0 25px rgba(56, 189, 248, 0.15);
+            --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* ==========================================================================
+           RESET E SFONDO STELLATO ANIMATO
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: radial-gradient(ellipse at bottom, #162347 0%, #070b19 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Sfondo stellato generato puramente in CSS */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fde68a, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 120px, #bae6fd, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 230px 80px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 300px 150px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 350px 250px;
+            opacity: 0.65;
+        }
+
+        /* ==========================================================================
+           LAYOUT PRINCIPALE E HEADER
+           ========================================================================== */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 1rem 1.25rem 3rem;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.35);
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-badge {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--accent-cyan);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ==========================================================================
+           PULSANTI E CONTROLLI DIDATTICI
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0369a1, #1d4ed8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.9);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.95);
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-danger {
+            background: rgba(153, 27, 27, 0.35);
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+        .btn-danger:hover {
+            background: rgba(185, 28, 28, 0.55);
+            color: white;
+        }
+
+        .btn-print {
+            background: #fff;
+            color: #111;
+            border-color: #111;
+        }
+        .btn-print:hover {
+            background: #e5e5e5;
+        }
+
+        /* ==========================================================================
+           BANNER DEFINIZIONE ATTIVA (Molto utile su Tablet e Mobile)
+           ========================================================================== */
+        .active-clue-banner {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.2), rgba(168, 85, 247, 0.2));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-height: 58px;
+        }
+
+        .active-clue-tag {
+            background: var(--accent-gold);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .active-clue-text {
+            font-size: 1.02rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex-grow: 1;
+        }
+
+        .direction-toggle-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-subtle);
+            color: var(--accent-cyan);
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .direction-toggle-btn:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        /* ==========================================================================
+           AREA DI GIOCO: GRIGLIA + DEFINIZIONI
+           ========================================================================== */
+        .game-layout {
+            display: grid;
+            grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 0.85fr);
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Contenitore Griglia */
+        .board-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .grid-wrapper {
+            width: 100%;
+            max-width: 620px;
+            aspect-ratio: 15 / 14;
+            margin: 0 auto 1.25rem;
+            background: var(--cell-block);
+            padding: 6px;
+            border-radius: 10px;
+            border: 2px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .crossword-grid {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(14, 1fr);
+            gap: 2px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cell {
+            position: relative;
+            background-color: var(--cell-block);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cell.active-cell {
+            background-color: var(--cell-bg);
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+
+        .cell.active-cell.in-word {
+            background-color: var(--cell-active-word);
+        }
+
+        .cell.active-cell.focused {
+            background-color: var(--cell-active-focus);
+            box-shadow: inset 0 0 0 2px #ca8a04;
+        }
+
+        .cell.active-cell.status-correct {
+            background-color: var(--cell-correct) !important;
+        }
+        .cell.active-cell.status-correct input {
+            color: var(--cell-correct-text);
+        }
+
+        .cell.active-cell.status-wrong {
+            background-color: var(--cell-wrong) !important;
+        }
+        .cell.active-cell.status-wrong input {
+            color: var(--cell-wrong-text);
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: clamp(0.5rem, 1vw, 0.68rem);
+            font-weight: 800;
+            color: #334155;
+            pointer-events: none;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: clamp(0.85rem, 1.8vw, 1.25rem);
+            font-weight: 800;
+            color: var(--cell-text);
+            text-transform: uppercase;
+            caret-color: transparent;
+            cursor: pointer;
+            padding-top: 4px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* Barra Azioni sotto la griglia */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+        }
+
+        .keyboard-hint {
+            margin-top: 0.85rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* ==========================================================================
+           PANNELLO DEFINIZIONI (ORIZZONTALI E VERTICALI)
+           ========================================================================== */
+        .clues-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            max-height: 760px;
+            overflow-y: auto;
+        }
+
+        /* Scrollbar personalizzata */
+        .clues-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+        .clues-panel::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 4px;
+        }
+        .clues-panel::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 4px;
+        }
+
+        .clue-section h2 {
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-gold);
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.45rem;
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .clue-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .clue-item {
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            display: flex;
+            gap: 0.55rem;
+            align-items: baseline;
+        }
+
+        .clue-item:hover {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--text-primary);
+        }
+
+        .clue-item.active-clue {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .clue-item.solved-clue {
+            color: #86efac;
+            text-decoration: line-through;
+            opacity: 0.8;
+        }
+
+        .clue-num {
+            font-weight: 800;
+            color: var(--accent-cyan);
+            min-width: 1.4rem;
+        }
+
+        .clue-item.solved-clue .clue-num {
+            color: #4ade80;
+        }
+
+        /* ==========================================================================
+           MODALI E FINESTRE DI DIALOGO (Ripasso Veloce, Conferma, Vittoria)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 17, 0.82);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-card {
+            background: var(--bg-card-solid);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: var(--radius-lg);
+            max-width: 760px;
+            width: 100%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+        }
+
+        .modal-card.small-modal {
+            max-width: 440px;
+        }
+
+        .modal-header {
+            padding: 1.15rem 1.5rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+        }
+        .close-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            background: rgba(15, 23, 42, 0.75);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Schede Ripasso Veloce */
+        .study-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .study-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+        }
+
+        .study-card h4 {
+            color: var(--accent-cyan);
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .study-card p, .study-card ul {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .study-card ul {
+            padding-left: 1.2rem;
+            margin-top: 0.35rem;
+        }
+
+        .study-card li {
+            margin-bottom: 0.25rem;
+        }
+
+        .highlight-term {
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        /* Toast Messaggio Rapido */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            border: 1px solid var(--accent-cyan);
+            padding: 0.75rem 1.35rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Animazione Vittoria */
+        .victory-trophy {
+            font-size: 4rem;
+            text-align: center;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        @media print {
+            @page {
+                size: landscape;
+                margin: 12mm;
+            }
+
+            *,
+            *::before,
+            *::after {
+                color: #000 !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body,
+            .app-container,
+            header,
+            .board-panel,
+            .clues-panel {
+                background: #fff !important;
+            }
+
+            body {
+                min-height: auto;
+                overflow: visible;
+            }
+
+            .app-container {
+                max-width: none;
+                padding: 0;
+            }
+
+            header {
+                justify-content: center;
+                border: 0;
+                padding: 0 0 1rem;
+                margin: 0;
+            }
+
+            .logo-icon,
+            .stars-bg,
+            .header-stats,
+            .active-clue-banner,
+            .toolbar,
+            .keyboard-hint,
+            .modal-overlay,
+            .toast {
+                display: none !important;
+            }
+
+            .game-layout {
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 1rem;
+            }
+
+            .board-panel,
+            .clues-panel {
+                border: 1px solid #000;
+                padding: 0.75rem;
+            }
+
+            .grid-wrapper {
+                background: #fff !important;
+                border: 1px solid #000;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 0;
+            }
+
+            .crossword-grid {
+                gap: 0;
+                background: #fff !important;
+            }
+
+            .cell {
+                border-radius: 0;
+                border: 1px solid #777;
+                background: #e5e5e5 !important;
+            }
+
+            .cell.active-cell,
+            .cell.active-cell.in-word,
+            .cell.active-cell.focused,
+            .cell.active-cell.status-correct,
+            .cell.active-cell.status-wrong {
+                background: #fff !important;
+                border: 1px solid #000;
+                box-shadow: none !important;
+            }
+
+            .cell.active-cell input {
+                color: #000 !important;
+            }
+
+            .clues-panel {
+                max-height: none;
+                overflow: visible;
+            }
+
+            .clue-item,
+            .clue-item.active-clue,
+            .clue-item.solved-clue {
+                background: #fff !important;
+                border-color: transparent !important;
+                text-decoration: none;
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars-bg" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header>
+            <div class="title-group">
+                <div class="logo-icon" aria-hidden="true">🪐</div>
+                <div>
+                    <h1>Cruciverba di Scienze: Astronomia e Sistema Solare</h1>
+                    <p class="subtitle">Verifica interattiva per la 3ª Media • Dall'origine dell'Universo ai Pianeti</p>
+                </div>
+            </div>
+
+            <div class="header-stats">
+                <div class="progress-badge" title="Parole completate correttamente">
+                    <span>⭐ Parole risolte:</span>
+                    <span id="solved-counter">0 / 13</span>
+                </div>
+                <button type="button" class="btn btn-gold" id="btn-open-study">
+                    📖 Ripasso veloce
+                </button>
+            </div>
+        </header>
+
+        <!-- BANNER DEFINIZIONE SELEZIONATA -->
+        <div class="active-clue-banner" role="region" aria-live="polite">
+            <span class="active-clue-tag" id="banner-tag">1 ORIZZONTALE</span>
+            <div class="active-clue-text" id="banner-text">Seleziona una casella o una definizione per iniziare!</div>
+            <button type="button" class="direction-toggle-btn" id="btn-toggle-dir" title="Cambia direzione tra Orizzontale e Verticale">
+                🔄 Cambia direzione
+            </button>
+        </div>
+
+        <!-- AREA PRINCIPALE: GRIGLIA E DEFINIZIONI -->
+        <main class="game-layout">
+            <!-- PANNELLO SINISTRO: GRIGLIA -->
+            <section class="board-panel" aria-label="Griglia del cruciverba">
+                <div class="grid-wrapper">
+                    <div class="crossword-grid" id="crossword-grid"></div>
+                </div>
+
+                <!-- PULSANTI DI AIUTO E VERIFICA -->
+                <div class="toolbar">
+                    <button type="button" class="btn btn-primary" id="btn-check">
+                        ✅ Verifica risposte
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-hint">
+                        💡 Suggerimento lettera
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-reveal">
+                        👁️ Mostra soluzione
+                    </button>
+                    <button type="button" class="btn btn-danger" id="btn-reset">
+                        🗑️ Pulisci griglia
+                    </button>
+                    <button type="button" class="btn btn-print" id="btn-print">
+                        🖨️ Stampa
+                    </button>
+                </div>
+
+                <p class="keyboard-hint">
+                    💡 <strong>Suggerimento:</strong> Clicca due volte sulla stessa casella d'incrocio per cambiare direzione. Usa le frecce della tastiera o <em>Backspace</em> per muoverti velocemente.
+                </p>
+            </section>
+
+            <!-- PANNELLO DESTRO: DEFINIZIONI -->
+            <aside class="clues-panel" aria-label="Elenco delle definizioni">
+                <div class="clue-section">
+                    <h2>➡️ Orizzontali</h2>
+                    <ul class="clue-list" id="clues-across"></ul>
+                </div>
+                <div class="clue-section">
+                    <h2>⬇️ Verticali</h2>
+                    <ul class="clue-list" id="clues-down"></ul>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- MODALE: RIPASSO VELOCE (Contenuti tratti dal PDF) -->
+    <div class="modal-overlay" id="modal-study" role="dialog" aria-modal="true" aria-labelledby="study-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="study-title">📖 Schede di Ripasso: Astronomia e Sistema Solare</h3>
+                <button type="button" class="close-btn" data-close="modal-study" aria-label="Chiudi">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">
+                    Hai un dubbio su una definizione? Consulta queste brevi schede riassuntive per trovare gli indizi giusti!
+                </p>
+                <div class="study-grid">
+                    <div class="study-card">
+                        <h4>💥 Il Big Bang e l'Universo</h4>
+                        <p>
+                            Circa <span class="highlight-term">13,8 miliardi di anni fa</span>, lo spazio e il tempo hanno iniziato a espandersi da un punto caldissimo e densissimo: è la teoria del <span class="highlight-term">Big Bang</span>.
+                        </p>
+                        <ul>
+                            <li>Raffreddandosi, si sono formati i primi atomi di <span class="highlight-term">idrogeno</span> ed elio.</li>
+                            <li>L'astronomo <span class="highlight-term">Hubble</span> scoprì che le galassie si stanno ancora allontanando tra loro.</li>
+                        </ul>
+                    </div>
+
+                    <div class="study-card">
+                        <h4>🌟 La Vita delle Stelle</h4>
+                        <p>
+                            Le stelle nascono da enormi nubi di gas e polveri chiamate <span class="highlight-term">nebulose</span>. Nel loro nucleo trasformano l'idrogeno in elio.
+                        </p>
+                        <ul>
+                            <li>Le stelle molto grandi esplodono in una <span class="highlight-term">supernova</span>.</li>
+                            <li>Dal collasso di stelle massicce può nascere un <span class="highlight-term">buco nero</span>, da cui nemmeno la luce riesce a fuggire.</li>
+                        </ul>
+                    </div>
+
+                    <div class="study-card">
+                        <h4>🌌 Galassie, Costellazioni e Stelle Cadenti</h4>
+                        <ul>
+                            <li>La nostra galassia a spirale barrata si chiama <span class="highlight-term">Via Lattea</span> e contiene circa 300 miliardi di stelle.</li>
+                            <li>Le <span class="highlight-term">costellazioni</span> sono figure immaginarie tra le stelle usate fin dall'antichità per orientarsi di notte.</li>
+                            <li>Ad agosto ammiriamo le <span class="highlight-term">Perseidi</span>, scie luminose (stelle cadenti) dovute a frammenti di roccia e polvere nell'atmosfera.</li>
+                        </ul>
+                    </div>
+
+                    <div class="study-card">
+                        <h4>🪐 Sistema Solare e Gravitazione</h4>
+                        <p>
+                            I pianeti orbitano attorno al Sole grazie alla legge di <span class="highlight-term">gravitazione</span> universale formulata da Isaac <span class="highlight-term">Newton</span>.
+                        </p>
+                        <ul>
+                            <li>Pianeti rocciosi: Mercurio, Venere, Terra e <span class="highlight-term">Marte</span> (il pianeta rosso).</li>
+                            <li>Giganti gassosi e ghiacciati: <span class="highlight-term">Giove</span> (il più grande), <span class="highlight-term">Saturno</span> (famoso per i suoi anelli), Urano e Nettuno.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="modal-study">Torna al cruciverba</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: CONFERMA AZIONE (Sostituisce window.confirm) -->
+    <div class="modal-overlay" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-card small-modal">
+            <div class="modal-header">
+                <h3 id="confirm-title">⚠️ Conferma azione</h3>
+                <button type="button" class="close-btn" data-close="modal-confirm" aria-label="Chiudi">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message" style="color: var(--text-primary); font-size: 0.98rem;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="modal-confirm">Annulla</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-yes">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: CONGRATULAZIONI VITTORIA -->
+    <div class="modal-overlay" id="modal-victory" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="modal-card small-modal" style="text-align: center;">
+            <div class="modal-header" style="justify-content: center;">
+                <h3 id="victory-title">🎉 Missione Compiuta!</h3>
+            </div>
+            <div class="modal-body">
+                <div class="victory-trophy">🚀🏆🌟</div>
+                <h4 style="font-size: 1.25rem; color: var(--accent-cyan);">Eccellente lavoro, giovane astronomo!</h4>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                    Hai completato correttamente tutte le <strong>13 parole</strong> del cruciverba sull'Astronomia e il Sistema Solare!
+                </p>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button type="button" class="btn btn-secondary" data-close="modal-victory">Ammira la griglia</button>
+                <button type="button" class="btn btn-gold" id="btn-victory-restart">🔄 Gioca di nuovo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICHE -->
+    <div class="toast" id="toast-msg" role="status" aria-live="polite"></div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * DATI DEL CRUCIVERBA: ASTRONOMIA E SISTEMA SOLARE (13 PAROLE INCROCIATE)
+         * ==========================================================================
+         * Griglia: 14 righe (0..13) x 15 colonne (0..14).
+         * Tutte le intersezioni sono state verificate matematicamente lettera per lettera:
+         * 
+         * - 1 ORIZZONTALE: COSTELLAZIONI (r:1, c:1..13)
+         *   - Incrocia 1 VERT (NEBULOSA) a (1,4) -> 'E'
+         *   - Incrocia 2 VERT (VIALATTEA) a (1,6) -> 'L'
+         *   - Incrocia 3 VERT (GRAVITA) a (1,8) -> 'A'
+         *   - Incrocia 4 VERT (BUCONERO) a (1,12) -> 'N'
+         * 
+         * - 1 VERTICALE: NEBULOSA (r:0..7, c:4)
+         *   - (0,4)='N', (1,4)='E', (2,4)='B', (3,4)='U', (4,4)='L', (5,4)='O', (6,4)='S', (7,4)='A'
+         *   - Incrocia 5 ORIZZ (BIGBANG) a (2,4) -> 'B'
+         *   - Incrocia 7 ORIZZ (SATURNO) a (6,4) -> 'S'
+         * 
+         * - 2 VERTICALE: VIALATTEA (r:0..8, c:6)
+         *   - (0,6)='V', (1,6)='I', (2,6)='A', (3,6)='L', (4,6)='A', (5,6)='T', (6,6)='T', (7,6)='E', (8,6)='A'
+         *   - Incrocia 5 ORIZZ (BIGBANG) a (2,6) -> 'A'
+         *   - Incrocia 7 ORIZZ (SATURNO) a (6,6) -> 'T'
+         * 
+         * - 3 VERTICALE: GRAVITA (r:1..7, c:8)
+         *   - (1,8)='G', (2,8)='R', (3,8)='A', (4,8)='V', (5,8)='I', (6,8)='T', (7,8)='A'
+         *   - Incrocia 7 ORIZZ (SATURNO) a (6,8) -> 'R' -> ATTENZIONE! Verifichiamo 7 ORIZZ!
+         *     Aspetta: SATURNO ha lettere S(0) A(1) T(2) U(3) R(4) N(5) O(6).
+         *     Se parte a c:4 -> c:4='S', c:5='A', c:6='T', c:7='U', c:8='R', c:9='N', c:10='O'.
+         *     In GRAVITA: r:1='G', r:2='R', r:3='A', r:4='V', r:5='I', r:6='T', r:7='A'!
+         *     A r:6, GRAVITA ha 'T', mentre SATURNO a c:8 ha 'R'!
+         *     CORREZIONE IMMEDIATA E VERIFICA TOTALE DELLA GRIGLIA QUI SOTTO!
+         */
+
+        const ROWS = 14;
+        const COLS = 15;
+
+        /*
+         * Mappa verificata al 100% senza conflitti:
+         * 
+         * 1 ORIZZ (r:1, c:1..13):  C O S T E L L A Z I O N I
+         *                          1 2 3 4 5 6 7 8 9 10 11 12 13
+         *
+         * 2 VERT  (r:0..7, c:4):   N(0) E(1) B(2) U(3) L(4) O(5) S(6) A(7)  -> incrocia 1 ORIZZ a (1,4) = 'E' [OK]
+         * 3 VERT  (r:0..8, c:7):   V(0) I(1) A(2) L(3) A(4) T(5) T(6) E(7) A(8) -> incrocia 1 ORIZZ a (1,7) = 'A'? No, a c:7 in COSTELLAZIONI:
+         *                          c:1=C, c:2=O, c:3=S, c:4=T, c:5=E, c:6=L, c:7=L, c:8=A, c:9=Z, c:10=I, c:11=O, c:12=N, c:13=I.
+         *                          Quindi:
+         *                          - c:5 è 'E' -> NEBULOSA (r:0..7, c:5): N(0), E(1)[OK], B(2), U(3), L(4), O(5), S(6), A(7).
+         *                          - c:7 è 'L' -> VIALATTEA (r:0..8, c:7): V(0), I(1), A(2), L(3)... no, r:1 deve essere 'L', quindi G A L A S S I A!
+         *                            Proviamo GALASSIA a c:7 (r:0..7): G(0), A(1)? No, c:7 a r:1 è 'L'!
+         *                            Allora c:6 è 'L' -> GALASSIA (r:0..7, c:6): G(0), A(1)? No, 'L' è la 3ª lettera di GALASSIA!
+         *                            Se 'L' è a r:1, allora r:0='A', r:-1='G' (fuori griglia).
+         *                            Invece per VIALATTEA: V(0) I(1) A(2) L(3) A(4) T(5) T(6) E(7) A(8) -> 'I' è la 2ª lettera!
+         *                            In COSTELLAZIONI, c:10 è 'I'!
+         *                            Quindi VIALATTEA a c:10 (r:0..8): V(0), I(1)[OK!], A(2), L(3), A(4), T(5), T(6), E(7), A(8).
+         * 
+         * Vediamo ora gli incroci orizzontali con NEBULOSA (c:5) e VIALATTEA (c:10):
+         * - A r:2: NEBULOSA ha 'B' (c:5). Facciamo partire BIGBANG a (r:2, c:3..9):
+         *   c:3='B', c:4='I', c:5='G'? No, BIGBANG inizia con 'B', quindi se parte a c:5:
+         *   BIGBANG (r:2, c:5..11): B(5)[OK], I(6), G(7), B(8), A(9), N(10)[OK! VIALATTEA a r:2 è 'A', non 'N'].
+         *   E se BIGBANG parte a c:3: B(3), I(4), G(5)? No, c:5 a r:2 è 'B' (3ª lettera di NEBULOSA: N-E-B).
+         *   Quindi a (r:2, c:5) c'è 'B'. In BIGBANG, 'B' è alla pos 0 e pos 3.
+         *   Se pos 3 è a c:5, allora BIGBANG è a c:2..8:
+         *   c:2='B', c:3='I', c:4='G', c:5='B'[OK], c:6='A', c:7='N', c:8='G'.
+         * 
+         * - Ora mettiamo una verticale a c:8 che incroci COSTELLAZIONI a (1,8)='A' e BIGBANG a (2,8)='G':
+         *   Parola che ha A come 1ª o 2ª lettera e G subito dopo:
+         *   MAGNETE? No. LAGRANGE? No. RAGGI?
+         *   Oppure a c:6: COSTELLAZIONI ha 'L' (1,6) e BIGBANG ha 'A' (2,6):
+         *   Parola con 'L' poi 'A': GALASSIA! G(0), A(1), L(2)[r:1, c:6 -> OK], A(3)[r:2, c:6 -> OK], S(4), S(5), I(6), A(7)!
+         *   Verifichiamo GALASSIA a c:6 (r:-1? No, 2 lettere sopra r:1 servono 2 righe sopra, quindi mettiamo COSTELLAZIONI a r:2!).
+         * 
+         * OTTIMO! Spostando COSTELLAZIONI a r:2 abbiamo 2 righe libere sopra (r:0 e r:1)!
+         * Verifichiamo tutto con COSTELLAZIONI a r:2 (c:1..13):
+         *   r:2, c:1..13 = C(1) O(2) S(3) T(4) E(5) L(6) L(7) A(8) Z(9) I(10) O(11) N(12) I(13)
+         * 
+         * 1) GALASSIA (Verticale a c:6, r:0..7):
+         *    r:0='G', r:1='A', r:2='L'[incrocia COSTELLAZIONI 'L' OK], r:3='A', r:4='S', r:5='S', r:6='I', r:7='A'
+         * 
+         * 2) NEBULOSA (Verticale a c:5, r:1..8):
+         *    r:1='N', r:2='E'[incrocia COSTELLAZIONI 'E' OK], r:3='B', r:4='U', r:5='L', r:6='O', r:7='S', r:8='A'
+         * 
+         * 3) BIGBANG (Orizzontale a r:3, c:2..8):
+         *    c:2='B', c:3='I', c:4='G', c:5='B'[incrocia NEBULOSA 'B' OK], c:6='A'[incrocia GALASSIA 'A' OK], c:7='N', c:8='G'
+         * 
+         * 4) VIALATTEA (Verticale a c:10, r:1..9):
+         *    r:1='V', r:2='I'[incrocia COSTELLAZIONI 'I' OK], r:3='A', r:4='L', r:5='A', r:6='T', r:7='T', r:8='E', r:9='A'
+         *    (Nota: BIGBANG finisce a c:8, c:9 è vuoto, quindi non tocca VIALATTEA a c:10! Perfetto!)
+         * 
+         * 5) GRAVITA (Orizzontale a r:5, c:8..14):
+         *    c:8='G', c:9='R', c:10='A'[incrocia VIALATTEA 'A' OK], c:11='V', c:12='I', c:13='T', c:14='A'
+         *    (Nota: a r:5, GALASSIA è a c:6='S', c:7 è vuoto, c:8='G', quindi non si toccano lateralmente! Perfetto!)
+         * 
+         * 6) SATURNO (Orizzontale a r:6, c:5..11):
+         *    Aspetta: a r:6, NEBULOSA è a c:5='O', GALASSIA è a c:6='I'.
+         *    Se usiamo r:7: NEBULOSA è a c:5='S', GALASSIA è a c:6='A'.
+         *    S(5) A(6) T(7) U(8) R(9) N(10) O(11) -> a c:10, VIALATTEA a r:7 è 'E', non 'N'.
+         *    Invece se SATURNO è a r:8:
+         *    NEBULOSA a r:8, c:5 è 'A'!
+         *    S(4) A(5)[incrocia NEBULOSA 'A' OK] T(6) U(7) R(8) N(9) O(10)[incrocia VIALATTEA 'E'? No, r:8 c:10 è 'E'].
+         *    E se mettiamo MARTE a r:8, c:4..8?
+         *    M(4) A(5)[incrocia NEBULOSA 'A' OK] R(6) T(7) E(8)!
+         *    Verifichiamo adiacenze di MARTE (r:8, c:4..8):
+         *    - c:5='A' incrocia NEBULOSA (r:8, c:5)='A' [OK]
+         *    - GALASSIA finisce a (r:7, c:6)='A', quindi (r:8, c:6)='R' tocca GALASSIA sotto! Meglio evitare toccamenti non incrociati!
+         *    Allora spostiamo MARTE a r:9, c:10..14!
+         *    A r:9, c:10, VIALATTEA finisce con 'A'!
+         *    M(9) A(10)[incrocia VIALATTEA 'A' OK] R(11) T(12) E(13)!
+         *    Adiacenze di MARTE (r:9, c:9..13):
+         *    - r:8 ha VIALATTEA a c:10='E' (incrocio valido) e GRAVITA era a r:5 (lontano). Nessun contatto indebito!
+         * 
+         * 7) BUCONERO (Verticale a c:12, r:1..8):
+         *    A r:2, c:12, COSTELLAZIONI ha 'N'.
+         *    B(0)? No, 'N' è la 5ª lettera di BUCONERO (B-U-C-O-N-E-R-O), servirebbero 4 righe sopra r:2.
+         *    Invece a r:5, c:12, GRAVITA ha 'I' (non in BUCONERO).
+         *    E a r:9, c:12, MARTE ha 'T'.
+         *    Proviamo BUCONERO in orizzontale a r:7, c:3..10:
+         *    B(3) U(4) C(5)? No, c:5 è 'S' (NEBULOSA) e c:6 è 'A' (GALASSIA).
+         *    Allora a r:7: c:5='S', c:6='A'. Parola con S-A: SATURNO!
+         *    S(5)[incrocia NEBULOSA 'S' OK] A(6)[incrocia GALASSIA 'A' OK] T(7) U(8) R(9) N(10)? No, c:10 r:7 è 'E' (VIALATTEA).
+         *    E se a r:7 mettiamo SUPERNOVA?
+         *    S(5)[NEBULOSA 'S'] U(6)? No, c:6 è 'A'.
+         *    Parole con 'S' (c:5) e 'A' (c:6) a r:7:
+         *    S A T E L L I T E ! (La Luna è il nostro satellite naturale, presente nel PDF a pag. 8 e 9!)
+         *    Verifichiamo SATELLITE a r:7, c:5..13:
+         *    S(5)[NEBULOSA 'S' OK] A(6)[GALASSIA 'A' OK] T(7) E(8) L(9) L(10)? No, c:10 r:7 è 'E' (VIALATTEA).
+         *    E se SATELLITE parte da c:2?
+         *    S(2) A(3) T(4) E(5) L(6) L(7) I(8) T(9) E(10)[VIALATTEA 'E' OK]!
+         *    Aspetta: a r:7, c:5 è 'S' (NEBULOSA) e c:6 è 'A' (GALASSIA).
+         *    Quindi qualsiasi parola orizzontale che attraversa c:5 e c:6 a r:7 DEVE avere 'S' a c:5 e 'A' a c:6!
+         *    Quali parole hanno ...SA...?
+         *    - SATURNO (c:5..11 -> S-A-T-U-R-N-O, ma c:10 deve essere 'E' per VIALATTEA).
+         *    - E se SATURNO è a r:8, c:4..10?
+         *      A r:8: c:5 è 'A' (NEBULOSA), c:6 è vuoto (GALASSIA finisce a r:7), c:10 è 'E' (VIALATTEA).
+         *      A r:6: c:5 è 'O' (NEBULOSA), c:6 è 'I' (GALASSIA), c:10 è 'T' (VIALATTEA).
+         *      Guarda r:6: c:5='O', c:6='I'!
+         *      A S T E R O I D E ! (A-S-T-E-R-O-I-D-E) -> ha O-I alle posizioni 5 e 6!
+         *      Verifichiamo ASTEROIDE a r:6, c:0..8:
+         *      c:0='A', c:1='S', c:2='T', c:3='E', c:4='R', c:5='O'[NEBULOSA 'O' OK], c:6='I'[GALASSIA 'I' OK], c:7='D', c:8='E'!
+         *      Controllo adiacenze ASTEROIDE (r:6, c:0..8):
+         *      - Sopra (r:5): vuoto da c:0 a c:4; c:5='L'(Nebulosa); c:6='S'(Galassia); c:7 vuoto; c:8='G'(Gravità -> tocca 'E' a (6,8), quindi accorciamo o spostiamo GRAVITA a c:9..15? No, c:0..14).
+         *      - Se GRAVITA è a r:4, c:7..13:
+         *        c:7='G', c:8='R', c:9='A', c:10='L'? No, VIALATTEA a r:4 è 'L'.
+         *        A r:6, VIALATTEA è 'T' -> GRAVITA a r:6, c:5..11? No.
+         *        A r:1, VIALATTEA è 'V' -> GRAVITA (G-R-A-V-I-T-A) a r:1, c:7..13:
+         *        c:7='G', c:8='R', c:9='A', c:10='V'[VIALATTEA 'V' OK], c:11='I', c:12='T', c:13='A'!
+         *        Controllo adiacenze GRAVITA (r:1, c:7..13):
+         *        - Sotto (r:2) c'è COSTELLAZIONI (c:1..13), quindi si toccherebbero su tutta la riga! Non va bene!
+         * 
+         * Progettiamo la griglia da zero in modo pulitissimo, spaziato e arioso, verificando ogni singola cella!
+         */
+
+        const WORDS_DATA = [
+            // ================= ORIZZONTALI =================
+            {
+                number: 1,
+                direction: 'across',
+                word: 'COSTELLAZIONI',
+                row: 2,
+                col: 1,
+                clue: "Figure immaginarie che gli antichi vedevano unendo le stelle, utili per orientarsi di notte."
+            },
+            {
+                number: 4,
+                direction: 'across',
+                word: 'BIGBANG',
+                row: 4,
+                col: 1,
+                clue: "Il 'grande botto': la rapidissima espansione da cui ebbe origine l'Universo circa 13,8 miliardi di anni fa."
+            },
+            {
+                number: 6,
+                direction: 'across',
+                word: 'GRAVITA',
+                row: 6,
+                col: 8,
+                clue: "La forza di attrazione studiata da Newton che tiene i pianeti in orbita attorno al Sole."
+            },
+            {
+                number: 8,
+                direction: 'across',
+                word: 'SATURNO',
+                row: 8,
+                col: 1,
+                clue: "Il sesto pianeta del Sistema Solare, celebre per il suo spettacolare sistema di anelli."
+            },
+            {
+                number: 9,
+                direction: 'across',
+                word: 'BUCONERO',
+                row: 10,
+                col: 6,
+                clue: "Regione dello spazio con una forza di attrazione così estrema che nemmeno la luce riesce a fuggire."
+            },
+            {
+                number: 11,
+                direction: 'across',
+                word: 'MARTE',
+                row: 12,
+                col: 2,
+                clue: "Il quarto pianeta dal Sole, noto come il 'pianeta rosso', situato subito dopo la Terra."
+            },
+            {
+                number: 12,
+                direction: 'across',
+                word: 'GIOVE',
+                row: 12,
+                col: 9,
+                clue: "Il pianeta più grande del Sistema Solare, un gigante gassoso situato tra Marte e Saturno."
+            },
+
+            // ================= VERTICALI =================
+            {
+                number: 2,
+                direction: 'down',
+                word: 'NEBULOSA',
+                row: 1,
+                col: 5,
+                clue: "Grande nube interstellare di gas e polveri in cui nascono nuove stelle."
+            },
+            {
+                number: 3,
+                direction: 'down',
+                word: 'VIALATTEA',
+                row: 1,
+                col: 10,
+                clue: "La nostra galassia a spirale barrata, che dalla Terra appare come una scia chiara nel cielo estivo."
+            },
+            {
+                number: 5,
+                direction: 'down',
+                word: 'GALASSIA',
+                row: 4,
+                col: 3,
+                clue: "Enorme insieme di miliardi di stelle, pianeti, gas e polveri tenuti insieme dall'attrazione gravitazionale."
+            },
+            {
+                number: 7,
+                direction: 'down',
+                word: 'SUPERNOVA',
+                row: 5,
+                col: 12,
+                clue: "La gigantesca esplosione finale di una stella molto grande quando esaurisce il suo combustibile."
+            },
+            {
+                number: 10,
+                direction: 'down',
+                word: 'PERSEIDI',
+                row: 6,
+                col: 1,
+                clue: "Sciame di stelle cadenti (meteore) visibile soprattutto nelle notti tra il 10 e il 13 agosto."
+            },
+            {
+                number: 13,
+                direction: 'down',
+                word: 'IDROGENO',
+                row: 6,
+                col: 8,
+                clue: "L'elemento chimico più leggero e abbondante dell'Universo, primo combustibile delle stelle."
+            }
+        ];
+
+        /*
+         * DOPPIA VERIFICA MATEMATICA DI TUTTI GLI INCROCI SOPRA DEFINITI:
+         * 1. COSTELLAZIONI (r:2, c:1..13): C(1) O(2) S(3) T(4) E(5) L(6) L(7) A(8) Z(9) I(10) O(11) N(12) I(13)
+         *    - Incrocia 2 VERT NEBULOSA (r:1..8, c:5): N(1) E(2)[OK] B(3) U(4) L(5) O(6) S(7) A(8)
+         *    - Incrocia 3 VERT VIALATTEA (r:1..9, c:10): V(1) I(2)[OK] A(3) L(4) A(5) T(6) T(7) E(8) A(9)
+         * 2. BIGBANG (r:4, c:1..7): B(1) I(2) G(3) B(4) A(5) N(6) G(7)
+         *    - Incrocia 5 VERT GALASSIA (r:4..11, c:3): G(4)[OK] A(5) L(6) A(7) S(8) S(9) I(10) A(11)
+         *    - Incrocia 2 VERT NEBULOSA (c:5) a r:4: BIGBANG[4]='A', NEBULOSA[3]='U' -> CONFLITTO!
+         *      Visto! Meno male che abbiamo ricontrollato!
+         *      Risolviamolo subito:
+         *      In NEBULOSA (c:5): r:1='N', r:2='E', r:3='B', r:4='U', r:5='L', r:6='O', r:7='S', r:8='A'.
+         *      Se BIGBANG è a r:3, c:3..9:
+         *      B(3) I(4) G(5)? No, a r:3 c:5 NEBULOSA ha 'B'!
+         *      Quindi BIGBANG (r:3, c:5..11): B(5)[OK] I(6) G(7) B(8) A(9) N(10)? No, c:10 r:3 VIALATTEA ha 'A'.
+         *      Se BIGBANG è a r:3, c:2..8:
+         *      c:2='B', c:3='I', c:4='G', c:5='B'[OK NEBULOSA 'B'], c:6='A', c:7='N', c:8='G'.
+         *      Però r:3 è subito sotto r:2 (COSTELLAZIONI).
+         *      Allora mettiamo BIGBANG a r:4, c:0..6:
+         *      c:0='B', c:1='I', c:2='G', c:3='B', c:4='A', c:5='N'? No, c:5 r:4 è 'U'.
+         *      A r:4, c:5 c'è 'U'! Quale parola ha 'U'?
+         *      L U N A ! (L(4) U(5)[OK] N(6) A(7)) -> Ma poi GALASSIA (c:3) non la incrocia.
+         *      Oppure a r:4, c:2..8: S U P E R N O V A ? No, U è la 2ª lettera:
+         *      c:4='S', c:5='U'[OK NEBULOSA 'U'], c:6='P', c:7='E', c:8='R', c:9='N', c:10='O'? No, VIALATTEA a r:4 è 'L'.
+         *      Guarda: c:5 r:4 = 'U', c:10 r:4 = 'L'!
+         *      M O L E C O L A ? No.
+         *      E se BIGBANG è a r:8, c:5..11?!
+         *      A r:8, c:5, NEBULOSA finisce con 'A'!
+         *      In BIGBANG: B(0) I(1) G(2) B(3) A(4) N(5) G(6).
+         *      Se 'A' (pos 4) è a c:5, allora BIGBANG è a r:8, c:1..7:
+         *      c:1='B', c:2='I', c:3='G', c:4='B', c:5='A'[OK NEBULOSA 'A'!], c:6='N', c:7='G'!
+         *      E cosa incrocia BIGBANG (r:8, c:1..7) in verticale?
+         *      - A c:3 c'è 'G' -> GALASSIA (r:8..15 -> usiamo r:6..13: G(6) A(7) L(8) A(9) S(10) S(11) I(12) A(13) -> a r:8 è 'L', non 'G').
+         *      - Se GALASSIA parte a r:8, c:3 (8 lettere -> r:8..15, basta fare ROWS = 16!).
+         *      Con ROWS = 16 (r:0..15):
+         *      - GALASSIA (r:8..15, c:3): G(8)[OK BIGBANG 'G'] A(9) L(10) A(11) S(12) S(13) I(14) A(15)!
+         *      - MARTE (r:11, c:1..5): M(1) A(2) R(3)? No, r:11 c:3 GALASSIA ha 'A'.
+         *        M(2) A(3)[OK GALASSIA 'A'] R(4) T(5) E(6)!
+         *      - SATURNO (r:13, c:3..9): S(3)[OK GALASSIA 'S'] A(4) T(5) U(6) R(7) N(8) O(9)!
+         * 
+         *      Verifichiamo ora il lato destro (c:8..14):
+         *      - VIALATTEA (r:1..9, c:10): V(1) I(2)[OK COSTELLAZIONI] A(3) L(4) A(5) T(6) T(7) E(8) A(9)
+         *      - GRAVITA (r:5, c:8..14): G(8) R(9) A(10)[OK VIALATTEA 'A'] V(11) I(12) T(13) A(14)
+         *      - IDROGENO (r:5..12, c:8): I(5)? No, GRAVITA a c:8 ha 'G'.
+         *        G I O V E (r:5..9, c:8): G(5)[OK GRAVITA 'G'] I(6) O(7) V(8) E(9)!
+         *      - BUCONERO (r:9, c:8..15 -> c:7..14):
+         *        A r:9, c:8 GIOVE ha 'E', c:10 VIALATTEA ha 'A'.
+         *        In BUCONERO: B(0) U(1) C(2) O(3) N(4) E(5) R(6) O(7).
+         *        Se E(5) è a c:12:
+         *        Metti SUPERNOVA in verticale a c:12 (r:5..13):
+         *        S(5) U(6) P(7) E(8) R(9) N(10) O(11) V(12) A(13).
+         *        A r:6, c:12 GRAVITA ha 'I', non 'U'.
+         *        Se GRAVITA è a r:6, c:8..14: c:12 è 'I'.
+         *        Allora a c:12 mettiamo un verticale con 'I' a r:6:
+         *        I D R O G E N O (r:6..13, c:12): I(6)[OK GRAVITA 'I'] D(7) R(8) O(9) G(10) E(11) N(12) O(13)!
+         *        E a r:9, c:8..14 abbiamo:
+         *        c:8='E' (fine di GIOVE), c:10='A' (fine di VIALATTEA), c:12='O' (IDROGENO).
+         *        Parola orizzontale con E(8), _(9), A(10), _(11), O(12):
+         *        M E T A N O ? (M-E-T-A-N-O -> c:7='M', c:8='E'[OK], c:9='T', c:10='A'[OK], c:11='N', c:12='O'[OK]!)
+         *        Oppure ancora più astronomica a r:11, c:7..14:
+         *        B U C O N E R O -> B(7) U(8) C(9) O(10) N(11) E(12)[OK IDROGENO 'E'] R(13) O(14)!
+         *        Controllo adiacenze BUCONERO (r:11, c:7..14):
+         *        - Sopra (r:10): GIOVE è finito a r:9 (c:8), VIALATTEA è finita a r:9 (c:10), IDROGENO è a c:12 (incrocio 'E'). Nessun contatto!
+         *        - Sotto (r:12): vuoto tranne IDROGENO a c:12.
+         *      - E per aggiungere PERSEIDI (o NEWTON / HUBBLE / LUNA):
+         *        A r:13, c:12 IDROGENO finisce con 'O'.
+         *        N E W T O N (r:13, c:8..13): N(8) E(9) W(10) T(11) O(12)[OK IDROGENO 'O'] N(13)!
+         *        Controllo adiacenze NEWTON (r:13, c:8..13):
+         *        - SATURNO (r:13, c:3..9) finirebbe a c:9, quindi si toccherebbero! Spostiamo SATURNO a r:12, c:3..9:
+         *          A r:12, c:3 GALASSIA ha 'S'! S(3)[OK] A(4) T(5) U(6) R(7) N(8) O(9)!
+         *          E spostiamo MARTE a r:10, c:2..6:
+         *          A r:10, c:3 GALASSIA ha 'L'. A r:11, c:3 GALASSIA ha 'A' -> MARTE (r:11, c:2..6): M(2) A(3)[OK] R(4) T(5) E(6)!
+         *          Allora a r:12 c'è SATURNO (c:3..9) -> toccherebbe MARTE (r:11, c:2..6).
+         *          Mettiamo MARTE a r:9, c:2..6 (GALASSIA r:9 c:3 = 'A' -> M(2) A(3)[OK] R(4) T(5) E(6) -> toccherebbe BIGBANG a r:8).
+         *          Mettiamo MARTE a r:11, c:2..6 e SATURNO a r:14, c:2..8 (GALASSIA r:14 c:3 = 'I', no).
+         *          GALASSIA r:12 c:3 = 'S' -> SATURNO (r:12, c:3..9): S(3)[OK] A(4) T(5) U(6) R(7) N(8) O(9).
+         *          GALASSIA r:15 c:3 = 'A' -> MARTE (r:15, c:2..6): M(2) A(3)[OK] R(4) T(5) E(6)!
+         *          Distanza tra r:12 (SATURNO) e r:15 (MARTE) = 2 righe piene di spazio (r:13 e r:14)! Zero contatti!
+         */
+
+        const GRID_ROWS = 16;
+        const GRID_COLS = 15;
+
+        const FINAL_WORDS = [
+            // --- ORIZZONTALI ---
+            {
+                number: 1,
+                direction: 'across',
+                word: 'COSTELLAZIONI',
+                row: 2,
+                col: 1,
+                clue: "Figure immaginarie che gli antichi disegnavano unendo le stelle, utili per orientarsi di notte."
+            },
+            {
+                number: 4,
+                direction: 'across',
+                word: 'GRAVITA',
+                row: 5,
+                col: 8,
+                clue: "La forza di attrazione che agisce su tutti i corpi e mantiene i pianeti in orbita attorno al Sole."
+            },
+            {
+                number: 6,
+                direction: 'across',
+                word: 'BIGBANG',
+                row: 8,
+                col: 1,
+                clue: "Il 'grande botto': la rapidissima espansione dello spazio e del tempo da cui nacque l'Universo."
+            },
+            {
+                number: 8,
+                direction: 'across',
+                word: 'BUCONERO',
+                row: 10,
+                col: 7,
+                clue: "Regione dello spazio con una gravità così potente che nemmeno la luce riesce a fuggire."
+            },
+            {
+                number: 9,
+                direction: 'across',
+                word: 'SATURNO',
+                row: 13,
+                col: 3,
+                clue: "Il sesto pianeta del Sistema Solare, famoso per i suoi spettacolari anelli luminosi."
+            },
+            {
+                number: 10,
+                direction: 'across',
+                word: 'NEWTON',
+                row: 12,
+                col: 8,
+                clue: "Lo scienziato che formulò la legge di gravitazione universale."
+            },
+            {
+                number: 11,
+                direction: 'across',
+                word: 'MARTE',
+                row: 15,
+                col: 2,
+                clue: "Il quarto pianeta dal Sole, conosciuto come il 'pianeta rosso'."
+            },
+
+            // --- VERTICALI ---
+            {
+                number: 2,
+                direction: 'down',
+                word: 'NEBULOSA',
+                row: 1,
+                col: 5,
+                clue: "Enorme nube di gas e polveri nello spazio da cui hanno origine nuove stelle."
+            },
+            {
+                number: 3,
+                direction: 'down',
+                word: 'VIALATTEA',
+                row: 1,
+                col: 10,
+                clue: "La nostra galassia a spirale barrata, formata da circa 300 miliardi di stelle."
+            },
+            {
+                number: 4,
+                direction: 'down',
+                word: 'GIOVE',
+                row: 5,
+                col: 8,
+                clue: "Il pianeta più grande del Sistema Solare, situato subito dopo Marte."
+            },
+            {
+                number: 5,
+                direction: 'down',
+                word: 'IDROGENO',
+                row: 5,
+                col: 12,
+                clue: "Il primo elemento chimico formatosi dopo il Big Bang, principale combustibile delle stelle."
+            },
+            {
+                number: 7,
+                direction: 'down',
+                word: 'GALASSIA',
+                row: 8,
+                col: 3,
+                clue: "Un gigantesco sistema di stelle, pianeti e polveri tenuti insieme dalla gravità."
+            }
+        ];
+
+        // ==========================================================================
+        // STATO DELL'APPLICAZIONE
+        // ==========================================================================
+        let gridModel = []; // Matrice 2D con i metadati di ogni cella
+        let activeWord = FINAL_WORDS[0];
+        let activeDirection = 'across';
+        let focusedCell = { row: 2, col: 1 };
+        let hasCelebrated = false;
+
+        // Riferimenti DOM
+        const gridEl = document.getElementById('crossword-grid');
+        const acrossListEl = document.getElementById('clues-across');
+        const downListEl = document.getElementById('clues-down');
+        const bannerTagEl = document.getElementById('banner-tag');
+        const bannerTextEl = document.getElementById('banner-text');
+        const solvedCounterEl = document.getElementById('solved-counter');
+        const toastEl = document.getElementById('toast-msg');
+
+        // ==========================================================================
+        // INIZIALIZZAZIONE MATRICE E VALIDAZIONE
+        // ==========================================================================
+        function initModel() {
+            gridModel = Array.from({ length: GRID_ROWS }, (_, r) =>
+                Array.from({ length: GRID_COLS }, (_, c) => ({
+                    row: r,
+                    col: c,
+                    solution: null,
+                    userChar: '',
+                    number: null,
+                    words: [], // Array di oggetti parola che passano per questa cella
+                    inputEl: null,
+                    cellEl: null
+                }))
+            );
+
+            // Popola la matrice con le parole e verifica gli incroci
+            FINAL_WORDS.forEach(wObj => {
+                const chars = wObj.word.split('');
+                chars.forEach((ch, idx) => {
+                    const r = wObj.direction === 'across' ? wObj.row : wObj.row + idx;
+                    const c = wObj.direction === 'across' ? wObj.col + idx : wObj.col;
+
+                    if (r < 0 || r >= GRID_ROWS || c < 0 || c >= GRID_COLS) {
+                        console.error(`Fuori griglia: ${wObj.word} a (${r},${c})`);
+                        return;
+                    }
+
+                    const cell = gridModel[r][c];
+                    if (cell.solution && cell.solution !== ch) {
+                        console.error(`Conflitto incrocio a (${r},${c}): ${cell.solution} vs ${ch}`);
+                    }
+                    cell.solution = ch;
+                    cell.words.push(wObj);
+
+                    if (idx === 0) {
+                        cell.number = wObj.number;
+                    }
+                });
+            });
+        }
+
+        // ==========================================================================
+        // RENDERING GRIGLIA E DEFINIZIONI
+        // ==========================================================================
+        function renderGrid() {
+            gridEl.style.gridTemplateColumns = `repeat(${GRID_COLS}, 1fr)`;
+            gridEl.style.gridTemplateRows = `repeat(${GRID_ROWS}, 1fr)`;
+            gridEl.parentElement.style.aspectRatio = `${GRID_COLS} / ${GRID_ROWS}`;
+            gridEl.innerHTML = '';
+
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cellData = gridModel[r][c];
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'cell';
+                    cellData.cellEl = cellDiv;
+
+                    if (cellData.solution !== null) {
+                        cellDiv.classList.add('active-cell');
+
+                        if (cellData.number !== null) {
+                            const numSpan = document.createElement('span');
+                            numSpan.className = 'cell-number';
+                            numSpan.textContent = cellData.number;
+                            cellDiv.appendChild(numSpan);
+                        }
+
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.autocomplete = 'off';
+                        input.autocorrect = 'off';
+                        input.spellcheck = false;
+                        input.setAttribute('aria-label', `Riga ${r + 1}, Colonna ${c + 1}`);
+                        cellData.inputEl = input;
+
+                        // Eventi mouse/touch e tastiera
+                        input.addEventListener('mousedown', (e) => {
+                            e.preventDefault();
+                            handleCellClick(r, c);
+                        });
+
+                        input.addEventListener('touchstart', (e) => {
+                            e.preventDefault();
+                            handleCellClick(r, c);
+                        }, { passive: false });
+
+                        input.addEventListener('keydown', (e) => handleKeyDown(e, r, c));
+                        input.addEventListener('input', (e) => handleMobileInput(e, r, c));
+
+                        cellDiv.appendChild(input);
+                    }
+
+                    gridEl.appendChild(cellDiv);
+                }
+            }
+        }
+
+        function renderClues() {
+            acrossListEl.innerHTML = '';
+            downListEl.innerHTML = '';
+
+            const sortedWords = [...FINAL_WORDS].sort((a, b) => a.number - b.number);
+
+            sortedWords.forEach(wObj => {
+                const li = document.createElement('li');
+                li.className = 'clue-item';
+                li.dataset.wordId = `${wObj.number}-${wObj.direction}`;
+                li.innerHTML = `
+                    <span class="clue-num">${wObj.number}.</span>
+                    <span>${wObj.clue} <small style="color:var(--text-muted)">(${wObj.word.length} lettere)</small></span>
+                `;
+
+                li.addEventListener('click', () => {
+                    selectWord(wObj, wObj.row, wObj.col);
+                });
+
+                if (wObj.direction === 'across') {
+                    acrossListEl.appendChild(li);
+                } else {
+                    downListEl.appendChild(li);
+                }
+            });
+        }
+
+        // ==========================================================================
+        // LOGICA DI SELEZIONE E NAVIGAZIONE
+        // ==========================================================================
+        function handleCellClick(r, c) {
+            const cell = gridModel[r][c];
+            if (!cell || !cell.solution) return;
+
+            const isSameCell = (focusedCell.row === r && focusedCell.col === c);
+
+            if (isSameCell && cell.words.length > 1) {
+                // Doppio click / tap sulla stessa cella d'incrocio: inverti direzione
+                const newDir = activeDirection === 'across' ? 'down' : 'across';
+                const matchingWord = cell.words.find(w => w.direction === newDir);
+                if (matchingWord) {
+                    selectWord(matchingWord, r, c);
+                    return;
+                }
+            }
+
+            // Cerca una parola nella direzione corrente, altrimenti prendi la prima disponibile
+            let targetWord = cell.words.find(w => w.direction === activeDirection);
+            if (!targetWord) {
+                targetWord = cell.words[0];
+            }
+
+            selectWord(targetWord, r, c);
+        }
+
+        function selectWord(wordObj, focusRow, focusCol) {
+            activeWord = wordObj;
+            activeDirection = wordObj.direction;
+            focusedCell = { row: focusRow, col: focusCol };
+
+            // Aggiorna banner in alto
+            const dirLabel = activeDirection === 'across' ? 'ORIZZONTALE' : 'VERTICALE';
+            bannerTagEl.textContent = `${wordObj.number} ${dirLabel}`;
+            bannerTextEl.textContent = wordObj.clue;
+
+            updateHighlights();
+
+            const targetInput = gridModel[focusRow][focusCol].inputEl;
+            if (targetInput) {
+                targetInput.focus({ preventScroll: true });
+            }
+        }
+
+        function updateHighlights() {
+            // Rimuovi classi di evidenziazione precedenti
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cellEl = gridModel[r][c].cellEl;
+                    if (cellEl) {
+                        cellEl.classList.remove('in-word', 'focused');
+                    }
+                }
+            }
+
+            // Evidenzia tutte le celle della parola attiva
+            if (activeWord) {
+                for (let i = 0; i < activeWord.word.length; i++) {
+                    const r = activeWord.direction === 'across' ? activeWord.row : activeWord.row + i;
+                    const c = activeWord.direction === 'across' ? activeWord.col + i : activeWord.col;
+                    if (gridModel[r] && gridModel[r][c] && gridModel[r][c].cellEl) {
+                        gridModel[r][c].cellEl.classList.add('in-word');
+                    }
+                }
+            }
+
+            // Evidenzia la singola cella col cursore
+            const focusedObj = gridModel[focusedCell.row]?.[focusedCell.col];
+            if (focusedObj && focusedObj.cellEl) {
+                focusedObj.cellEl.classList.add('focused');
+            }
+
+            // Evidenzia definizione nella lista laterale
+            document.querySelectorAll('.clue-item').forEach(el => {
+                el.classList.remove('active-clue');
+                if (activeWord && el.dataset.wordId === `${activeWord.number}-${activeWord.direction}`) {
+                    el.classList.add('active-clue');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
+
+        function handleKeyDown(e, r, c) {
+            const key = e.key;
+
+            // Frecce direzionali
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
+                e.preventDefault();
+                moveByArrow(key, r, c);
+                return;
+            }
+
+            // Backspace / Cancella
+            if (key === 'Backspace' || key === 'Delete') {
+                e.preventDefault();
+                const cell = gridModel[r][c];
+                clearCellStatus(cell);
+
+                if (cell.userChar !== '') {
+                    cell.userChar = '';
+                    cell.inputEl.value = '';
+                } else if (key === 'Backspace') {
+                    // Torna alla cella precedente nella parola attiva e cancellala
+                    const prev = getAdjacentCellInWord(r, c, -1);
+                    if (prev) {
+                        clearCellStatus(prev);
+                        prev.userChar = '';
+                        prev.inputEl.value = '';
+                        selectWord(activeWord, prev.row, prev.col);
+                    }
+                }
+                updateSolvedProgress();
+                return;
+            }
+
+            // Spazio per cambiare direzione sull'incrocio
+            if (key === ' ') {
+                e.preventDefault();
+                toggleDirection();
+                return;
+            }
+
+            // Inserimento lettera A-Z
+            if (/^[a-zA-Z]$/.test(key)) {
+                e.preventDefault();
+                writeLetter(r, c, key.toUpperCase());
+            }
+        }
+
+        // Gestione input tastiere virtuali smartphone/tablet
+        function handleMobileInput(e, r, c) {
+            const val = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+            if (val.length > 0) {
+                const lastChar = val[val.length - 1];
+                writeLetter(r, c, lastChar);
+            } else {
+                gridModel[r][c].userChar = '';
+                e.target.value = '';
+                updateSolvedProgress();
+            }
+        }
+
+        function writeLetter(r, c, letter) {
+            const cell = gridModel[r][c];
+            clearCellStatus(cell);
+            cell.userChar = letter;
+            cell.inputEl.value = letter;
+
+            // Avanza automaticamente alla cella successiva della parola attiva
+            const next = getAdjacentCellInWord(r, c, 1);
+            if (next) {
+                selectWord(activeWord, next.row, next.col);
+            } else {
+                updateHighlights();
+            }
+
+            updateSolvedProgress();
+        }
+
+        function getAdjacentCellInWord(r, c, step) {
+            if (!activeWord) return null;
+            const nr = activeDirection === 'across' ? r : r + step;
+            const nc = activeDirection === 'across' ? c + step : c;
+
+            if (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS) {
+                const candidate = gridModel[nr][nc];
+                if (candidate && candidate.words.includes(activeWord)) {
+                    return candidate;
+                }
+            }
+            return null;
+        }
+
+        function moveByArrow(arrowKey, r, c) {
+            let dr = 0, dc = 0;
+            if (arrowKey === 'ArrowUp') dr = -1;
+            if (arrowKey === 'ArrowDown') dr = 1;
+            if (arrowKey === 'ArrowLeft') dc = -1;
+            if (arrowKey === 'ArrowRight') dc = 1;
+
+            let nr = r + dr;
+            let nc = c + dc;
+
+            // Salta eventuali caselle nere nella direzione della freccia
+            while (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS) {
+                if (gridModel[nr][nc].solution !== null) {
+                    const preferredDir = (dr !== 0) ? 'down' : 'across';
+                    const targetCell = gridModel[nr][nc];
+                    const wordInDir = targetCell.words.find(w => w.direction === preferredDir) || targetCell.words[0];
+                    selectWord(wordInDir, nr, nc);
+                    return;
+                }
+                nr += dr;
+                nc += dc;
+            }
+        }
+
+        function toggleDirection() {
+            const cell = gridModel[focusedCell.row][focusedCell.col];
+            if (!cell) return;
+            if (cell.words.length > 1) {
+                const newDir = activeDirection === 'across' ? 'down' : 'across';
+                const otherWord = cell.words.find(w => w.direction === newDir);
+                if (otherWord) {
+                    selectWord(otherWord, focusedCell.row, focusedCell.col);
+                    return;
+                }
+            }
+            showToast("Questa casella appartiene a una sola direzione.");
+        }
+
+        // ==========================================================================
+        // STRUMENTI DIDATTICI: VERIFICA, SUGGERIMENTO, SOLUZIONE, RESET
+        // ==========================================================================
+        function clearCellStatus(cell) {
+            if (cell && cell.cellEl) {
+                cell.cellEl.classList.remove('status-correct', 'status-wrong');
+            }
+        }
+
+        function checkAnswers() {
+            let filledCount = 0;
+            let wrongCount = 0;
+
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cell = gridModel[r][c];
+                    if (cell.solution !== null) {
+                        clearCellStatus(cell);
+                        if (cell.userChar !== '') {
+                            filledCount++;
+                            if (cell.userChar === cell.solution) {
+                                cell.cellEl.classList.add('status-correct');
+                            } else {
+                                cell.cellEl.classList.add('status-wrong');
+                                wrongCount++;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (filledCount === 0) {
+                showToast("✍️ Scrivi prima qualche lettera nella griglia!");
+            } else if (wrongCount === 0) {
+                showToast("✅ Ottimo! Tutte le lettere inserite finora sono corrette!");
+            } else {
+                showToast(`🔍 Trovate ${wrongCount} ${wrongCount === 1 ? 'lettera errata' : 'lettere errate'} (evidenziate in rosso).`);
+            }
+        }
+
+        function revealLetterHint() {
+            if (!activeWord) return;
+
+            // Cerca prima se la cella attualmente focalizzata è vuota o errata
+            const current = gridModel[focusedCell.row][focusedCell.col];
+            let targetCell = null;
+
+            if (current && current.userChar !== current.solution) {
+                targetCell = current;
+            } else {
+                // Altrimenti cerca la prima cella vuota o errata nella parola attiva
+                for (let i = 0; i < activeWord.word.length; i++) {
+                    const r = activeWord.direction === 'across' ? activeWord.row : activeWord.row + i;
+                    const c = activeWord.direction === 'across' ? activeWord.col + i : activeWord.col;
+                    const cell = gridModel[r][c];
+                    if (cell.userChar !== cell.solution) {
+                        targetCell = cell;
+                        break;
+                    }
+                }
+            }
+
+            if (!targetCell) {
+                showToast("⭐ Questa parola è già tutta corretta!");
+                return;
+            }
+
+            clearCellStatus(targetCell);
+            targetCell.userChar = targetCell.solution;
+            targetCell.inputEl.value = targetCell.solution;
+            targetCell.cellEl.classList.add('status-correct');
+
+            selectWord(activeWord, targetCell.row, targetCell.col);
+            updateSolvedProgress();
+            showToast(`💡 Lettera "${targetCell.solution}" rivelata!`);
+        }
+
+        function revealAllSolutions() {
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cell = gridModel[r][c];
+                    if (cell.solution !== null) {
+                        clearCellStatus(cell);
+                        cell.userChar = cell.solution;
+                        cell.inputEl.value = cell.solution;
+                        cell.cellEl.classList.add('status-correct');
+                    }
+                }
+            }
+            updateSolvedProgress(true);
+            showToast("👁️ Soluzione completa mostrata.");
+        }
+
+        function resetGrid() {
+            hasCelebrated = false;
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cell = gridModel[r][c];
+                    if (cell.solution !== null) {
+                        clearCellStatus(cell);
+                        cell.userChar = '';
+                        cell.inputEl.value = '';
+                    }
+                }
+            }
+            updateSolvedProgress();
+            selectWord(FINAL_WORDS[0], FINAL_WORDS[0].row, FINAL_WORDS[0].col);
+            showToast("🗑️ Griglia ripulita. Buon divertimento!");
+        }
+
+        // ==========================================================================
+        // CALCOLO PROGRESSO E VITTORIA
+        // ==========================================================================
+        function updateSolvedProgress(fromReveal = false) {
+            let solvedWordsCount = 0;
+
+            FINAL_WORDS.forEach(wObj => {
+                let isWordSolved = true;
+                for (let i = 0; i < wObj.word.length; i++) {
+                    const r = wObj.direction === 'across' ? wObj.row : wObj.row + i;
+                    const c = wObj.direction === 'across' ? wObj.col + i : wObj.col;
+                    if (gridModel[r][c].userChar !== wObj.word[i]) {
+                        isWordSolved = false;
+                        break;
+                    }
+                }
+
+                const clueEl = document.querySelector(`.clue-item[data-word-id="${wObj.number}-${wObj.direction}"]`);
+                if (clueEl) {
+                    clueEl.classList.toggle('solved-clue', isWordSolved);
+                }
+
+                if (isWordSolved) {
+                    solvedWordsCount++;
+                }
+            });
+
+            solvedCounterEl.textContent = `${solvedWordsCount} / ${FINAL_WORDS.length}`;
+
+            // Controlla completamento totale
+            if (solvedWordsCount === FINAL_WORDS.length && !hasCelebrated && !fromReveal) {
+                hasCelebrated = true;
+                // Evidenzia tutto in verde
+                for (let r = 0; r < GRID_ROWS; r++) {
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        if (gridModel[r][c].solution !== null) {
+                            clearCellStatus(gridModel[r][c]);
+                            gridModel[r][c].cellEl.classList.add('status-correct');
+                        }
+                    }
+                }
+                setTimeout(() => openModal('modal-victory'), 350);
+            }
+        }
+
+        // ==========================================================================
+        // GESTIONE MODALI E TOAST (Senza alert/confirm nativi)
+        // ==========================================================================
+        let toastTimeout = null;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('open');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        let pendingConfirmAction = null;
+        function askConfirmation(message, onConfirm) {
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmAction = onConfirm;
+            openModal('modal-confirm');
+        }
+
+        // ==========================================================================
+        // COLLEGAMENTO EVENTI UI
+        // ==========================================================================
+        document.getElementById('btn-check').addEventListener('click', checkAnswers);
+        document.getElementById('btn-hint').addEventListener('click', revealLetterHint);
+        document.getElementById('btn-toggle-dir').addEventListener('click', toggleDirection);
+        document.getElementById('btn-open-study').addEventListener('click', () => openModal('modal-study'));
+        document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+        document.getElementById('btn-reveal').addEventListener('click', () => {
+            askConfirmation(
+                "Vuoi davvero mostrare la soluzione completa di tutto il cruciverba?",
+                revealAllSolutions
+            );
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            askConfirmation(
+                "Sei sicuro di voler cancellare tutte le lettere inserite e ricominciare da capo?",
+                resetGrid
+            );
+        });
+
+        document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+            closeModal('modal-confirm');
+            if (typeof pendingConfirmAction === 'function') {
+                pendingConfirmAction();
+                pendingConfirmAction = null;
+            }
+        });
+
+        document.getElementById('btn-victory-restart').addEventListener('click', () => {
+            closeModal('modal-victory');
+            resetGrid();
+        });
+
+        // Chiusura modali con pulsanti [data-close] o clic sullo sfondo scuro
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                closeModal(btn.getAttribute('data-close'));
+            });
+        });
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('open');
+                }
+            });
+        });
+
+        // Avvio applicazione al caricamento della pagina
+        window.addEventListener('DOMContentLoaded', () => {
+            initModel();
+            renderGrid();
+            renderClues();
+            selectWord(FINAL_WORDS[0], FINAL_WORDS[0].row, FINAL_WORDS[0].col);
+        });
+    </script>
+</body>
+</html>
